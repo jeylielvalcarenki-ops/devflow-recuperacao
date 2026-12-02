@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevFlow | Gestão de Projetos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topo">
+        <div><span class="marca">D</span><div><h1>DevFlow</h1><p>Gestão de projetos e produtividade</p></div></div>
+        <button id="temaBtn" class="botao botao-secundario" type="button">Ativar Escuro</button>
+    </header>
+
+    <main class="container">
+        <section class="resumo-grid">
+            <article class="painel resumo"><span>Orçamento total</span><strong>R$ 5.000,00</strong><small>Limite geral da aplicação</small></article>
+            <article class="painel resumo"><span>Total alocado</span><strong id="totalAlocado">R$ 0,00</strong><small>Somatório dos projetos</small></article>
+            <article class="painel resumo"><span>Saldo disponível</span><strong id="saldoDisponivel">R$ 5.000,00</strong><small>Valor restante</small></article>
+        </section>
+        <div id="alertaOrcamento" class="alerta">Atenção: 80% ou mais do orçamento já foi utilizado.</div>
+
+        <section class="layout">
+            <article class="painel formulario-painel">
+                <div class="titulo-secao"><div><span class="etiqueta">GERENCIAMENTO</span><h2 id="tituloFormulario">Novo projeto</h2></div></div>
+                <form id="formProjeto">
+                    <input type="hidden" id="projetoId">
+                    <label for="codigo">Código do projeto</label>
+                    <input id="codigo" maxlength="20" placeholder="Ex.: PRJ-001" required>
+                    <label for="titulo">Título</label>
+                    <input id="titulo" maxlength="100" placeholder="Nome do projeto" required>
+                    <div class="linha-label"><label for="descricao">Descrição</label><small id="contadorDescricao">140 caracteres restantes</small></div>
+                    <textarea id="descricao" maxlength="140" rows="3" placeholder="Descreva brevemente o projeto" required></textarea>
+                    <label for="orcamento">Orçamento (R$)</label>
+                    <input id="orcamento" type="number" min="0.01" step="0.01" placeholder="Ex.: 1200.00" required>
+                    <label for="chave_acesso">Chave de acesso</label>
+                    <div class="campo-senha"><input id="chave_acesso" type="password" maxlength="50" placeholder="Crie uma chave de acesso" required><button id="olhoBtn" type="button" aria-label="Mostrar chave">◉</button></div>
+                    <div class="forca-fundo"><div id="barraForca"></div></div><small id="textoForca">Força da chave: não informada</small>
+                    <div class="acoes-form"><button id="salvarBtn" class="botao botao-principal" type="submit" disabled>Salvar projeto</button><button id="cancelarBtn" class="botao botao-secundario" type="button" hidden>Cancelar edição</button></div>
+                    <p id="mensagem" class="mensagem" role="status"></p>
+                </form>
+            </article>
+
+            <article class="painel lista-painel">
+                <div class="titulo-secao"><div><span class="etiqueta">ACOMPANHAMENTO</span><h2>Projetos cadastrados</h2></div><span id="quantidadeProjetos" class="contador-projetos">0 projetos</span></div>
+                <div class="tabela-wrapper"><table><thead><tr><th>Código / Projeto</th><th>Orçamento</th><th>Ações</th></tr></thead><tbody id="listaProjetos"><tr><td colspan="3" class="vazio">Carregando projetos...</td></tr></tbody></table></div>
+            </article>
+        </section>
+
+        <section class="painel pomodoro-painel">
+            <div><span class="etiqueta">PRODUTIVIDADE</span><h2>Pomodoro de foco</h2><p>Organize seu tempo e acompanhe seus ciclos de concentração.</p></div>
+            <div class="pomodoro-centro"><strong id="visorTempo">25:00</strong><span id="estadoPomodoro">Pronto para começar</span><div class="botoes-tempo"><button id="iniciarBtn" class="botao botao-principal">Iniciar</button><button id="pausarBtn" class="botao botao-secundario">Pausar</button><button id="reiniciarBtn" class="botao botao-secundario">Reiniciar</button></div></div>
+            <div class="ciclos"><strong id="contadorCiclos">0</strong><span>ciclos concluídos</span><small>Tempo padrão: 25 minutos</small></div>
+        </section>
+        <footer>DevFlow · Organize suas ideias, acompanhe seus projetos.</footer>
+    </main>
+</body>
+</html>
