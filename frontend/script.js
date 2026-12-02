@@ -4,6 +4,7 @@ let projetosAtuais = [];
 let intervaloPomodoro = null;
 let tempoRestante = 25 * 60;
 let ciclosConcluidos = 0;
+let bloqueioEnvio = false;
 
 const form = document.getElementById('formProjeto');
 const projetoId = document.getElementById('projetoId');
@@ -76,7 +77,7 @@ descricao.addEventListener('input', atualizarContadorDescricao);
 function atualizarContadorDescricao() {
     const restantes = 140 - descricao.value.length;
     document.getElementById('contadorDescricao').textContent = `${restantes} caracteres restantes`;
-    salvarBtn.disabled = descricao.value.length < 1 || descricao.value.length > 140;
+    salvarBtn.disabled = bloqueioEnvio || descricao.value.length < 1 || descricao.value.length > 140;
 }
 
 chaveAcesso.addEventListener('input', atualizarForcaChave);
@@ -100,29 +101,62 @@ olhoBtn.addEventListener('mouseleave', ocultarChave);
 olhoBtn.addEventListener('touchstart', mostrarChave);
 olhoBtn.addEventListener('touchend', ocultarChave);
 
+
 form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
+    if (bloqueioEnvio) return;
     const valor = Number(orcamento.value);
     const totalAtual = projetosAtuais.reduce((soma, projeto) => soma + Number(projeto.orcamento), 0);
-    const projetoEmEdicao = projetoId.value ? projetosAtuais.find(p => String(p.id) === projetoId.value) : null;
-    const saldoConsiderandoEdicao = LIMITE_ORCAMENTO - totalAtual + (projetoEmEdicao ? Number(projetoEmEdicao.orcamento) : 0);
-    if (valor <= 0) return mostrarMensagem('O orçamento deve ser maior que zero.', true);
-    if (valor > saldoConsiderandoEdicao) return mostrarMensagem('O orçamento informado ultrapassa o saldo disponível.', true);
-    const dados = { codigo: codigo.value.trim(), titulo: titulo.value.trim(), descricao: descricao.value.trim(), orcamento: valor, chave_acesso: chaveAcesso.value };
+    const projetoEmEdicao = projetoId.value
+        ? projetosAtuais.find(p => String(p.id) === projetoId.value)
+        : null;
+    const saldoConsiderandoEdicao = LIMITE_ORCAMENTO - totalAtual +
+        (projetoEmEdicao ? Number(projetoEmEdicao.orcamento) : 0);
+    if (valor <= 0) {
+        return mostrarMensagem('O orçamento deve ser maior que zero.', true);
+    }
+    if (valor > saldoConsiderandoEdicao) {
+        return mostrarMensagem('O orçamento informado ultrapassa o saldo disponível.', true);
+    }
+    const dados = {
+        codigo: codigo.value.trim(),
+        titulo: titulo.value.trim(),
+        descricao: descricao.value.trim(),
+        orcamento: valor,
+        chave_acesso: chaveAcesso.value
+    };
     const editando = projetoId.value !== '';
     const url = editando ? `${API_URL}/${projetoId.value}` : API_URL;
+    bloqueioEnvio = true;
+    salvarBtn.disabled = true;
+    salvarBtn.textContent = 'Salvando...';
     try {
-        const resposta = await fetch(url, { method: editando ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+        const resposta = await fetch(url, {
+            method: editando ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dados)
+        });
         const retorno = await resposta.json();
-        if (!resposta.ok) throw new Error(retorno.mensagem || 'Não foi possível salvar.');
+        if (!resposta.ok) {
+            throw new Error(retorno.mensagem || 'Não foi possível salvar.');
+        }
         mostrarMensagem(retorno.mensagem || 'Projeto salvo!');
         limparFormulario();
-        salvarBtn.disabled = true;
-        salvarBtn.textContent = 'Aguarde 3s...';
         await carregarProjetos();
-        setTimeout(() => { salvarBtn.textContent = 'Salvar projeto'; atualizarContadorDescricao(); }, 3000);
-    } catch (erro) { mostrarMensagem(erro.message, true); }
+    } catch (erro) {
+        mostrarMensagem(erro.message, true);
+    } finally {
+        salvarBtn.textContent = 'Aguarde 3s...';
+        setTimeout(() => {
+            bloqueioEnvio = false;
+            salvarBtn.textContent = projetoId.value
+                ? 'Salvar alterações'
+                : 'Salvar projeto';
+            atualizarContadorDescricao();
+        }, 3000);
+    }
 });
+
 
 function prepararEdicao(id) {
     const projeto = projetosAtuais.find(item => item.id === id);
@@ -153,6 +187,7 @@ async function excluirProjeto(id) {
 function limparFormulario() {
     form.reset();
     projetoId.value = '';
+    salvarBtn.textContent = 'Salvar projeto';
     document.getElementById('tituloFormulario').textContent = 'Novo projeto';
     document.getElementById('cancelarBtn').hidden = true;
     document.getElementById('barraForca').className = '';

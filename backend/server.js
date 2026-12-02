@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
@@ -25,11 +26,20 @@ app.get('/projetos', async (req, res) => {
 app.post('/projetos', async (req, res) => {
     try {
         const { codigo, titulo, descricao, orcamento, chave_acesso } = req.body;
-        if (!codigo || !titulo || !descricao || !chave_acesso || Number(orcamento) <= 0) {
+        if (
+            typeof codigo !== 'string' || !codigo.trim() ||
+            typeof titulo !== 'string' || !titulo.trim() ||
+            typeof descricao !== 'string' || !descricao.trim() ||
+            typeof chave_acesso !== 'string' || !chave_acesso.trim() ||
+            orcamento === undefined || orcamento === null ||
+            String(orcamento).trim() === '' ||
+            !Number.isFinite(Number(orcamento)) ||
+            Number(orcamento) <= 0
+        ) {
             return res.status(400).json({ mensagem: 'Preencha todos os campos e informe um orçamento válido.' });
         }
         const sql = 'INSERT INTO projetos (codigo, titulo, descricao, orcamento, chave_acesso) VALUES (?, ?, ?, ?, ?)';
-        const [resultado] = await db.execute(sql, [codigo, titulo, descricao, Number(orcamento), chave_acesso]);
+        const [resultado] = await db.execute(sql, [codigo.trim(), titulo.trim(), descricao.trim(), Number(orcamento), chave_acesso.trim()]);
         res.status(201).json({ mensagem: 'Projeto cadastrado com sucesso!', id: resultado.insertId });
     } catch (erro) {
         if (erro.code === 'ER_DUP_ENTRY') {
@@ -44,13 +54,25 @@ app.put('/projetos/:id', async (req, res) => {
     try {
         const { codigo, titulo, descricao, orcamento, chave_acesso } = req.body;
         const { id } = req.params;
-        if (!codigo || !titulo || !descricao || !chave_acesso || Number(orcamento) <= 0) {
+        if (
+            typeof codigo !== 'string' || !codigo.trim() ||
+            typeof titulo !== 'string' || !titulo.trim() ||
+            typeof descricao !== 'string' || !descricao.trim() ||
+            typeof chave_acesso !== 'string' || !chave_acesso.trim() ||
+            orcamento === undefined || orcamento === null ||
+            String(orcamento).trim() === '' ||
+            !Number.isFinite(Number(orcamento)) ||
+            Number(orcamento) <= 0
+        ) {
             return res.status(400).json({ mensagem: 'Preencha todos os campos e informe um orçamento válido.' });
         }
         const sql = 'UPDATE projetos SET codigo = ?, titulo = ?, descricao = ?, orcamento = ?, chave_acesso = ? WHERE id = ?';
-        const [resultado] = await db.execute(sql, [codigo, titulo, descricao, Number(orcamento), chave_acesso, id]);
+        const [resultado] = await db.execute(sql, [codigo.trim(), titulo.trim(), descricao.trim(), Number(orcamento), chave_acesso.trim(), id]);
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensagem: 'Projeto não encontrado.' });
+            const [projetos] = await db.execute('SELECT id FROM projetos WHERE id = ?', [id]);
+            if (projetos.length === 0) {
+                return res.status(404).json({ mensagem: 'Projeto não encontrado.' });
+            }
         }
         res.status(200).json({ mensagem: 'Projeto atualizado com sucesso!' });
     } catch (erro) {

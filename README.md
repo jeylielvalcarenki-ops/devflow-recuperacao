@@ -56,5 +56,7 @@ Com o servidor ligado, abra `frontend/index.html` no navegador. Se possível, ut
 
 ## Capturas de tela
 Adicione aqui capturas da aplicação funcionando nos dois temas:
-- `prints/tema-claro.png`
-- `prints/tema-escuro.png`
+### Tema claro
+![DevFlow no tema claro](prints/tema-claro.png)
+### Tema escuro
+![DevFlow no tema escuro](prints/tema-escuro.png)
